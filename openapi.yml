@@ -12,27 +12,32 @@ paths:
       summary: Return the latest known topology.
       description: This topology is updated when there are network events.
       responses:
-        200:
+        '200':
           description: The request has succeeded.
           content:
             application/json:
               schema:
                 type: object
                 properties:
-                  links:
-                    type: array
-                    items:
-                      $ref: "#/components/schemas/Link"
-                  switches:
-                    type: array
-                    items:
-                      $ref: "#/components/schemas/Switch"
+                  topology:
+                    type: object
+                    properties:
+                      links:
+                        type: object
+                        description: Links indexed by link ID.
+                        additionalProperties:
+                          $ref: "#/components/schemas/Link"
+                      switches:
+                        type: object
+                        description: Switches indexed by switch ID.
+                        additionalProperties:
+                          $ref: "#/components/schemas/Switch"
   /v3/switches:
     get:
       summary: Return a json with all the switches in the topology.
       description: Return all the switches in the topology.
       responses:
-        200:
+        '200':
           description: The request has succeeded.
           content:
             application/json:
@@ -40,8 +45,9 @@ paths:
                 type: object
                 properties:
                   switches:
-                    type: array
-                    items:
+                    type: object
+                    description: Switches indexed by switch ID.
+                    additionalProperties:
                       $ref: "#/components/schemas/Switch"
   /v3/switches/{dpid}:
     delete:
@@ -54,29 +60,31 @@ paths:
           required: true
           schema:
             type: string
+            pattern: '^([0-9a-fA-F]{2}:){7}[0-9a-fA-F]{2}$'
           example: 00:00:00:00:00:00:00:01
       responses:
-        200:
+        '200':
           description: The request has succeeded.
           content:
             application/json:
               schema:
                 type: string
-                example: Operation sucessful
-        404:
+                example: Operation successful
+        '404':
           description: Switch does not exist.
           content:
             application/json:
               schema:
                 type: string
                 example: Switch not found.
-        409:
-          description: Switch could not be deleted because is used.
+        '409':
+          description: Switch could not be deleted. It is not disabled, has
+            links, has interfaces with VLANs in use or has flows installed.
           content:
             application/json:
               schema:
                 type: string
-                example: Switch has flows. Verify if a switch is used.
+                example: Switch should be disabled.
   /v3/switches/{dpid}/enable:
     post:
       summary: Administratively enable a switch in the topology.
@@ -89,16 +97,17 @@ paths:
           required: true
           schema:
             type: string
+            pattern: '^([0-9a-fA-F]{2}:){7}[0-9a-fA-F]{2}$'
           example: 00:00:00:00:00:00:00:01
       responses:
-        201:
-          description: Operation sucessful.
+        '201':
+          description: Operation successful.
           content:
             application/json:
               schema:
                 type: string
-                example: Operation sucessful
-        404:
+                example: Operation successful
+        '404':
           description: Switch does not exist
           content:
             application/json:
@@ -114,19 +123,20 @@ paths:
         - name: dpid
           schema:
             type: string
+            pattern: '^([0-9a-fA-F]{2}:){7}[0-9a-fA-F]{2}$'
           required: true
           description: Switch datapath ID.
           in: path
           example: 00:00:00:00:00:00:00:01
       responses:
-        201:
-          description: Operation sucessful.
+        '201':
+          description: Operation successful.
           content:
             application/json:
               schema:
                 type: string
-                example: Operation sucessful
-        404:
+                example: Operation successful
+        '404':
           description: Switch does not exist
           content:
             application/json:
@@ -141,18 +151,19 @@ paths:
         - name: dpid
           schema:
             type: string
+            pattern: '^([0-9a-fA-F]{2}:){7}[0-9a-fA-F]{2}$'
           required: true
           description: Switch datapath ID.
           in: path
           example: 00:00:00:00:00:00:00:01
       responses:
-        200:
+        '200':
           description: The request has succeeded.
           content:
             application/json:
               schema:
-                type: object
-        404:
+                $ref: '#/components/schemas/MetadataResponse'
+        '404':
           description: Switch does not exist
           content:
             application/json:
@@ -166,6 +177,7 @@ paths:
         - name: dpid
           schema:
             type: string
+            pattern: '^([0-9a-fA-F]{2}:){7}[0-9a-fA-F]{2}$'
           required: true
           description: Switch datapath ID.
           in: path
@@ -176,14 +188,23 @@ paths:
             schema:
               type: object
       responses:
-        201:
-          description: Operation sucessful
+        '201':
+          description: Operation successful
           content:
             application/json:
               schema:
                 type: string
-                example: Operation sucessful
-        404:
+                example: Operation successful
+        '400':
+          description: Invalid metadata value. The body must be a JSON object.
+          content:
+            application/json:
+              schema:
+                type: string
+                example: Invalid metadata value
+        '415':
+          description: The request content type is not application/json.
+        '404':
           description: Switch does not exist
           content:
             application/json:
@@ -199,6 +220,7 @@ paths:
         - name: dpid
           schema:
             type: string
+            pattern: '^([0-9a-fA-F]{2}:){7}[0-9a-fA-F]{2}$'
           required: true
           description: Switch datapath ID.
           in: path
@@ -210,14 +232,14 @@ paths:
           description: Key of the metadata to be removed.
           in: path
       responses:
-        201:
-          description: Operation sucessful
+        '200':
+          description: Operation successful
           content:
             application/json:
               schema:
                 type: string
-                example: Operation sucessful
-        404:
+                example: Operation successful
+        '404':
           description: Switch or metadata does not exist
           content:
             application/json:
@@ -230,7 +252,7 @@ paths:
       summary: Return a json with all the interfaces in the topology.
       description: Return all interfaces in the topology.
       responses:
-        200:
+        '200':
           description: The request has succeeded.
           content:
             application/json:
@@ -250,33 +272,34 @@ paths:
         - name: interface_id
           schema:
             type: string
+            pattern: '^([0-9a-fA-F]{2}:){8}[0-9]+$'
           required: true
           description: Interface ID.
           in: path
           example: 00:00:00:00:00:00:00:01:1
       responses:
-        200:
+        '200':
           description: The request has succeeded.
           content:
             application/json:
               schema:
                 type: string
-                example: Operation sucessful
-        400:
+                example: Operation successful
+        '400':
           description: The interface id is invalid.
           content:
             application/json:
               schema:
                 type: string
                 example: Invalid interface id.
-        404:
+        '404':
           description: Interface does not exist.
           content:
             application/json:
               schema:
                 type: string
                 example: Interface not found
-        409:
+        '409':
           description: Interface could not be deleted.
           content:
             application/json:
@@ -293,24 +316,32 @@ paths:
         - name: interface_id
           schema:
             type: string
+            pattern: '^([0-9a-fA-F]{2}:){8}[0-9]+$'
           required: true
           description: The interface ID.
           in: path
       responses:
-        200:
+        '200':
           description: Operation successful.
           content:
             application/json:
               schema:
                 type: string
                 example: Operation successful
-        404:
+        '404':
           description: Switch or interface not found
           content:
             application/json:
               schema:
                 type: string
                 example: Switch not found
+        '409':
+          description: Switch is disabled, it should be enabled.
+          content:
+            application/json:
+              schema:
+                type: string
+                example: Enable Switch first
 
   /v3/interfaces/switch/{dpid}/enable:
     post:
@@ -321,25 +352,26 @@ paths:
         - name: dpid
           schema:
             type: string
+            pattern: '^([0-9a-fA-F]{2}:){7}[0-9a-fA-F]{2}$'
           required: true
           description: The switch id.
           in: path
       responses:
-        200:
+        '200':
           description: Operation successful.
           content:
             application/json:
               schema:
                 type: string
                 example: Operation successful
-        404:
+        '404':
           description: Switch or interface not found
           content:
             application/json:
               schema:
                 type: string
                 example: Switch not found
-        409:
+        '409':
           description: Switch is disabled, it should be enabled.
           content:
             application/json:
@@ -356,18 +388,19 @@ paths:
         - name: interface_id
           schema:
             type: string
+            pattern: '^([0-9a-fA-F]{2}:){8}[0-9]+$'
           required: true
           description: The interface ID.
           in: path
       responses:
-        200:
+        '200':
           description: The request has succeeded.
           content:
             application/json:
               schema:
                 type: string
                 example: Operation successful
-        404:
+        '404':
           description: Switch or interface not found
           content:
             application/json:
@@ -384,18 +417,19 @@ paths:
         - name: dpid
           schema:
             type: string
+            pattern: '^([0-9a-fA-F]{2}:){7}[0-9a-fA-F]{2}$'
           required: true
           description: The switch id.
           in: path
       responses:
-        200:
+        '200':
           description: Operation successful.
           content:
             application/json:
               schema:
                 type: string
                 example: Operation successful
-        404:
+        '404':
           description: Switch or interface not found
           content:
             application/json:
@@ -412,17 +446,18 @@ paths:
         - name: interface_id
           schema:
             type: string
+            pattern: '^([0-9a-fA-F]{2}:){8}[0-9]+$'
           required: true
           description: The interface ID.
           in: path
       responses:
-        200:
-          description: Describe a successful call.
+        '200':
+          description: The request has succeeded.
           content:
             application/json:
               schema:
-                type: object
-        404:
+                $ref: '#/components/schemas/MetadataResponse'
+        '404':
           description: Switch or interface not found
           content:
             application/json:
@@ -436,6 +471,7 @@ paths:
         - name: interface_id
           schema:
             type: string
+            pattern: '^([0-9a-fA-F]{2}:){8}[0-9]+$'
           required: true
           description: The interface ID.
           in: path
@@ -445,14 +481,23 @@ paths:
             schema:
               type: object
       responses:
-        201:
-          description: Operation sucessful
+        '201':
+          description: Operation successful
           content:
             application/json:
               schema:
                 type: string
-                example: Operation sucessful
-        404:
+                example: Operation successful
+        '400':
+          description: Invalid metadata value. The body must be a JSON object.
+          content:
+            application/json:
+              schema:
+                type: string
+                example: Invalid metadata value
+        '415':
+          description: The request content type is not application/json.
+        '404':
           description: Switch or interface does not exist
           content:
             application/json:
@@ -468,6 +513,7 @@ paths:
         - name: interface_id
           schema:
             type: string
+            pattern: '^([0-9a-fA-F]{2}:){8}[0-9]+$'
           required: true
           description: The interface ID.
           in: path
@@ -478,14 +524,21 @@ paths:
           description: Metadata key.
           in: path
       responses:
-        201:
-          description: Operation sucessful
+        '200':
+          description: Operation successful
           content:
             application/json:
               schema:
                 type: string
-                example: Operation sucessful
-        404:
+                example: Operation successful
+        '400':
+          description: Invalid interface id.
+          content:
+            application/json:
+              schema:
+                type: string
+                example: Invalid interface id
+        '404':
           description: Switch or metadata does not exist
           content:
             application/json:
@@ -494,7 +547,7 @@ paths:
                 example: Switch not found
   /v3/interfaces/tag_ranges:
     get:
-      summary: Get tag_ranges and available_tags from all interface
+      summary: Get tag_ranges, available_tags, special_tags and special_available_tags from all interfaces
       responses:
         '200':
           description: Ok
@@ -502,27 +555,23 @@ paths:
             application/json:
               schema:
                 type: object
-                properties:
-                  interface_id:
-                    type: object
-                    properties:
-                      tag_ranges:
-                        $ref: '#/components/schemas/InterfaceRanges'
-                      available_tags:
-                        $ref: '#/components/schemas/InterfaceRanges'
+                description: Tags indexed by interface ID.
+                additionalProperties:
+                  $ref: '#/components/schemas/InterfaceTags'
               example: 
                 "00:00:00:00:00:00:00:01:2":
-                  "available_tags": [[1, 4096]]
-                  "tag_ranges": [[1,4096]]
-                  "special_tags": ["untagged", "any"]
-                  "special_available_tags": ["any"]
+                  "available_tags": {"vlan": [[1, 4095]]}
+                  "tag_ranges": {"vlan": [[1, 4095]]}
+                  "special_tags": {"vlan": ["untagged", "any"]}
+                  "special_available_tags": {"vlan": ["any"]}
   /v3/interfaces/{interface_id}/tag_ranges:
     get:
-      summary: Get tag_ranges and available_tags from an interface
+      summary: Get tag_ranges, available_tags, special_tags and special_available_tags from an interface
       parameters:
         - name: interface_id
           schema:
             type: string
+            pattern: '^([0-9a-fA-F]{2}:){8}[0-9]+$'
           required: true
           description: The interface ID
           in: path
@@ -533,20 +582,15 @@ paths:
             application/json:
               schema:
                 type: object
-                properties:
-                  interface_id:
-                    type: object
-                    properties:
-                      tag_ranges:
-                        $ref: '#/components/schemas/InterfaceRanges'
-                      available_tags:
-                        $ref: '#/components/schemas/InterfaceRanges'
+                description: Tags indexed by interface ID.
+                additionalProperties:
+                  $ref: '#/components/schemas/InterfaceTags'
               example: 
                 "00:00:00:00:00:00:00:01:2":
-                  "available_tags": [[1, 4096]]
-                  "tag_ranges": [[1,4096]]
-                  "special_tags": ["untagged", "any"]
-                  "special_available_tags": ["any"]
+                  "available_tags": {"vlan": [[1, 4095]]}
+                  "tag_ranges": {"vlan": [[1, 4095]]}
+                  "special_tags": {"vlan": ["untagged", "any"]}
+                  "special_available_tags": {"vlan": ["any"]}
         '404':
           description: Interface not found
     post:
@@ -555,6 +599,7 @@ paths:
         - name: interface_id
           schema:
             type: string
+            pattern: '^([0-9a-fA-F]{2}:){8}[0-9]+$'
           required: true
           description: The interface ID
           in: path
@@ -577,6 +622,7 @@ paths:
         - name: interface_id
           schema:
             type: string
+            pattern: '^([0-9a-fA-F]{2}:){8}[0-9]+$'
           required: true
           description: The interface ID
           in: path
@@ -601,6 +647,7 @@ paths:
         - name: interface_id
           schema:
             type: string
+            pattern: '^([0-9a-fA-F]{2}:){8}[0-9]+$'
           required: true
           description: The interface ID
           in: path
@@ -633,7 +680,7 @@ paths:
       summary: Return a json with all the links in the topology.
       description: Links are connections between interfaces.
       responses:
-        200:
+        '200':
           description: The request has succeeded.
           content:
             application/json:
@@ -641,8 +688,9 @@ paths:
                 type: object
                 properties:
                   links:
-                    type: array
-                    items:
+                    type: object
+                    description: Links indexed by link ID.
+                    additionalProperties:
                       $ref: "#/components/schemas/Link"
   /v3/links/{link_id}:
     delete:
@@ -658,21 +706,21 @@ paths:
           description: The link ID.
           in: path
       responses:
-        200:
+        '200':
           description: The request has succeeded.
           content:
             application/json:
               schema:
                 type: string
                 example: Operation successful
-        404:
+        '404':
           description: Link not found
           content:
             application/json:
               schema:
                 type: string
                 example: Link not found
-        409:
+        '409':
           description: Link is not disabled.
           content:
             application/json:
@@ -692,14 +740,14 @@ paths:
           description: The link ID.
           in: path
       responses:
-        200:
-          description: The request has succeeded.
+        '201':
+          description: Operation successful.
           content:
             application/json:
               schema:
                 type: string
                 example: Operation successful
-        404:
+        '404':
           description: Link not found
           content:
             application/json:
@@ -719,14 +767,14 @@ paths:
           description: The link ID.
           in: path
       responses:
-        200:
-          description: The request has succeeded.
+        '201':
+          description: Operation successful.
           content:
             application/json:
               schema:
                 type: string
                 example: Operation successful
-        404:
+        '404':
           description: Link not found
           content:
             application/json:
@@ -745,13 +793,13 @@ paths:
           description: The link ID.
           in: path
       responses:
-        200:
-          description: Describe a successful call.
+        '200':
+          description: The request has succeeded.
           content:
             application/json:
               schema:
-                type: object
-        404:
+                $ref: '#/components/schemas/MetadataResponse'
+        '404':
           description: Link not found
           content:
             application/json:
@@ -774,14 +822,23 @@ paths:
             schema:
               type: object
       responses:
-        201:
-          description: Operation sucessful
+        '201':
+          description: Operation successful
           content:
             application/json:
               schema:
                 type: string
-                example: Operation sucessful
-        404:
+                example: Operation successful
+        '400':
+          description: Invalid metadata value. The body must be a JSON object.
+          content:
+            application/json:
+              schema:
+                type: string
+                example: Invalid metadata value
+        '415':
+          description: The request content type is not application/json.
+        '404':
           description: Link does not exist
           content:
             application/json:
@@ -807,14 +864,14 @@ paths:
           description: Metadata key.
           in: path
       responses:
-        201:
-          description: Operation sucessful
+        '200':
+          description: Operation successful
           content:
             application/json:
               schema:
                 type: string
-                example: Operation sucessful
-        404:
+                example: Operation successful
+        '404':
           description: Link does not exist
           content:
             application/json:
@@ -834,13 +891,14 @@ components:
           example: 00:00:00:00:00:00:00:01
         name:
           type: string
-          description: An alternative identifier, like an alias.
-          example: my-beautiful-switch
+          description: Switch name. Currently the same value as the switch id.
+          example: 00:00:00:00:00:00:00:01
         serial:
           type: string
           description: Display the serial number of switch
         software:
            type: string
+           nullable: true
            description: Describe the software version
            example: Version 2.3.4
         ofp_version:
@@ -874,15 +932,22 @@ components:
           type: boolean
           description: The switch is administratively enabled or not
           example: false
+        status:
+          $ref: '#/components/schemas/Status'
+        status_reason:
+          $ref: '#/components/schemas/StatusReason'
         dpid:
           type: string
           description: Datapath identifier
           example: 00:00:00:00:00:00:00:01
         metadata:
           type: object
-          description: Switch's metadata
+          description: Switch's metadata. The topology REST API adds 'lat' and
+            'lng' with default values when they are not set.
+          example: {"lat": "0.0", "lng": "-30.0"}
         interfaces:
           type: object
+          description: Interfaces indexed by interface ID.
           additionalProperties:
             $ref: '#/components/schemas/Interface'
     Interface:
@@ -894,8 +959,9 @@ components:
           example: 00:00:00:00:00:00:00:01:1
         link:
           type: string
-          description: UUID of the link this interface is connected to
-          example: 26927949-df3c-4c25-874b-3da30d8ae983
+          description: ID of the link this interface is connected to. Empty
+            string if there is no link.
+          example: 4d42dc0852278accac7d9df15418f6d921db160b13d674029a87cef1b5f67f30
         mac:
           type: string
           description: Interface mac address
@@ -913,9 +979,10 @@ components:
           description: Port number on the switch
           example: 1
         speed:
-          type: string
-          description: The speed of this interface
-          example: 10 Gbps
+          type: number
+          nullable: true
+          description: The speed of this interface in bytes per second
+          example: 1250000000
         switch:
           type: string
           description: The id of the switch that this interface belongs to
@@ -929,9 +996,35 @@ components:
           type: boolean
           description: Indicates if this is a User-to-network interface
           example: true
+        metadata:
+          type: object
+          description: Interface's metadata
+        lldp:
+          type: boolean
+          description: Indicates if LLDP is enabled on this interface
+          example: true
+        active:
+          type: boolean
+          description: The interface is active or not
+          example: true
+        enabled:
+          type: boolean
+          description: The interface is administratively enabled or not
+          example: true
+        status:
+          $ref: '#/components/schemas/Status'
+        status_reason:
+          $ref: '#/components/schemas/StatusReason'
+        stats:
+          type: object
+          description: Interface statistics. Only present when available.
     Link:
       type: object
       properties:
+        id:
+          type: string
+          description: Link identifier
+          example: 4d42dc0852278accac7d9df15418f6d921db160b13d674029a87cef1b5f67f30
         active:
           type: boolean
           description: Link is active or not
@@ -944,6 +1037,30 @@ components:
           $ref: '#/components/schemas/Interface'
         endpoint_b:
           $ref: '#/components/schemas/Interface'
+        metadata:
+          type: object
+          description: Link's metadata
+        status:
+          $ref: '#/components/schemas/Status'
+        status_reason:
+          $ref: '#/components/schemas/StatusReason'
+    Status:
+      type: string
+      description: Entity status
+      enum: [UP, DOWN, DISABLED]
+      example: UP
+    StatusReason:
+      type: array
+      description: Sorted list of reasons for the current status
+      items:
+        type: string
+      example: []
+    MetadataResponse:
+      type: object
+      properties:
+        metadata:
+          type: object
+          description: Entity's metadata
     Tag_ranges: # Can be referenced via '#/components/schemas/Tag_ranges'
       type: object
       required:
@@ -959,6 +1076,10 @@ components:
           items:
             anyOf:
               - type: array
+                items:
+                  type: integer
+                minItems: 1
+                maxItems: 2
               - type: integer
           example: [[1, 500], 2096, [3001]]
     InterfaceRanges: # Can be referenced via '#/components/schemas/InterfaceRanges'
@@ -972,3 +1093,22 @@ components:
               type: integer          
             minItems: 2
             maxItems: 2
+    InterfaceSpecialTags: # Can be referenced via '#/components/schemas/InterfaceSpecialTags'
+      type: object
+      properties:
+        vlan:
+          type: array
+          items:
+            type: string
+          example: ["untagged", "any"]
+    InterfaceTags:
+      type: object
+      properties:
+        available_tags:
+          $ref: '#/components/schemas/InterfaceRanges'
+        tag_ranges:
+          $ref: '#/components/schemas/InterfaceRanges'
+        special_tags:
+          $ref: '#/components/schemas/InterfaceSpecialTags'
+        special_available_tags:
+          $ref: '#/components/schemas/InterfaceSpecialTags'
