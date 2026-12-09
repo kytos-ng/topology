@@ -234,6 +234,7 @@ class Main(KytosNApp):  # pylint: disable=too-many-public-methods
         return JSONResponse(self._get_switches_dict())
 
     @rest('v3/switches/{dpid}/enable', methods=['POST'])
+    @validate_openapi(spec)
     def enable_switch(self, request: Request) -> JSONResponse:
         """Administratively enable a switch in the topology."""
         dpid = request.path_params["dpid"]
@@ -250,6 +251,7 @@ class Main(KytosNApp):  # pylint: disable=too-many-public-methods
         return JSONResponse("Operation successful", status_code=201)
 
     @rest('v3/switches/{dpid}/disable', methods=['POST'])
+    @validate_openapi(spec)
     def disable_switch(self, request: Request) -> JSONResponse:
         """Administratively disable a switch in the topology."""
         dpid = request.path_params["dpid"]
@@ -277,6 +279,7 @@ class Main(KytosNApp):  # pylint: disable=too-many-public-methods
         return JSONResponse("Operation successful", status_code=201)
 
     @rest('v3/switches/{dpid}', methods=['DELETE'])
+    @validate_openapi(spec)
     def delete_switch(self, request: Request) -> JSONResponse:
         """Delete a switch.
 
@@ -328,6 +331,7 @@ class Main(KytosNApp):  # pylint: disable=too-many-public-methods
         return JSONResponse("Operation successful")
 
     @rest('v3/switches/{dpid}/metadata')
+    @validate_openapi(spec)
     def get_switch_metadata(self, request: Request) -> JSONResponse:
         """Get metadata from a switch."""
         dpid = request.path_params["dpid"]
@@ -338,6 +342,7 @@ class Main(KytosNApp):  # pylint: disable=too-many-public-methods
             raise HTTPException(404, detail="Switch not found")
 
     @rest('v3/switches/{dpid}/metadata', methods=['POST'])
+    @validate_openapi(spec)
     def add_switch_metadata(self, request: Request) -> JSONResponse:
         """Add metadata to a switch."""
         dpid = request.path_params["dpid"]
@@ -353,6 +358,7 @@ class Main(KytosNApp):  # pylint: disable=too-many-public-methods
         return JSONResponse("Operation successful", status_code=201)
 
     @rest('v3/switches/{dpid}/metadata/{key}', methods=['DELETE'])
+    @validate_openapi(spec)
     def delete_switch_metadata(self, request: Request) -> JSONResponse:
         """Delete metadata from a switch."""
         dpid = request.path_params["dpid"]
@@ -386,6 +392,7 @@ class Main(KytosNApp):  # pylint: disable=too-many-public-methods
 
     @rest('v3/interfaces/switch/{dpid}/enable', methods=['POST'])
     @rest('v3/interfaces/{interface_enable_id}/enable', methods=['POST'])
+    @validate_openapi(spec)
     def enable_interface(self, request: Request) -> JSONResponse:
         """Administratively enable interfaces in the topology."""
         interface_enable_id = request.path_params.get("interface_enable_id")
@@ -431,6 +438,7 @@ class Main(KytosNApp):  # pylint: disable=too-many-public-methods
 
     @rest('v3/interfaces/switch/{dpid}/disable', methods=['POST'])
     @rest('v3/interfaces/{interface_disable_id}/disable', methods=['POST'])
+    @validate_openapi(spec)
     def disable_interface(self, request: Request) -> JSONResponse:
         """Administratively disable interfaces in the topology."""
         interface_disable_id = request.path_params.get("interface_disable_id")
@@ -475,6 +483,7 @@ class Main(KytosNApp):  # pylint: disable=too-many-public-methods
         return JSONResponse("Operation successful")
 
     @rest('v3/interfaces/{interface_id}/metadata')
+    @validate_openapi(spec)
     def get_interface_metadata(self, request: Request) -> JSONResponse:
         """Get metadata from an interface."""
         interface_id = request.path_params["interface_id"]
@@ -493,6 +502,7 @@ class Main(KytosNApp):  # pylint: disable=too-many-public-methods
         return JSONResponse({"metadata": interface.metadata})
 
     @rest('v3/interfaces/{interface_id}/metadata', methods=['POST'])
+    @validate_openapi(spec)
     def add_interface_metadata(self, request: Request) -> JSONResponse:
         """Add metadata to an interface."""
         interface_id = request.path_params["interface_id"]
@@ -515,6 +525,7 @@ class Main(KytosNApp):  # pylint: disable=too-many-public-methods
         return JSONResponse("Operation successful", status_code=201)
 
     @rest('v3/interfaces/{interface_id}/metadata/{key}', methods=['DELETE'])
+    @validate_openapi(spec)
     def delete_interface_metadata(self, request: Request) -> JSONResponse:
         """Delete metadata from an interface."""
         interface_id = request.path_params["interface_id"]
@@ -649,6 +660,7 @@ class Main(KytosNApp):  # pylint: disable=too-many-public-methods
         return JSONResponse(self._get_links_dict())
 
     @rest('v3/links/{link_id}/enable', methods=['POST'])
+    @validate_openapi(spec)
     def enable_link(self, request: Request) -> JSONResponse:
         """Administratively enable a link in the topology."""
         link_id = request.path_params["link_id"]
@@ -672,6 +684,7 @@ class Main(KytosNApp):  # pylint: disable=too-many-public-methods
         return JSONResponse("Operation successful", status_code=201)
 
     @rest('v3/links/{link_id}/disable', methods=['POST'])
+    @validate_openapi(spec)
     def disable_link(self, request: Request) -> JSONResponse:
         """Administratively disable a link in the topology."""
         link_id = request.path_params["link_id"]
@@ -697,6 +710,7 @@ class Main(KytosNApp):  # pylint: disable=too-many-public-methods
         self.controller.buffers.app.put(event)
 
     @rest('v3/links/{link_id}/metadata')
+    @validate_openapi(spec)
     def get_link_metadata(self, request: Request) -> JSONResponse:
         """Get metadata from a link."""
         link_id = request.path_params["link_id"]
@@ -707,6 +721,7 @@ class Main(KytosNApp):  # pylint: disable=too-many-public-methods
             raise HTTPException(404, detail="Link not found")
 
     @rest('v3/links/{link_id}/metadata', methods=['POST'])
+    @validate_openapi(spec)
     def add_link_metadata(self, request: Request) -> JSONResponse:
         """Add metadata to a link."""
         link_id = request.path_params["link_id"]
@@ -723,6 +738,7 @@ class Main(KytosNApp):  # pylint: disable=too-many-public-methods
         return JSONResponse("Operation successful", status_code=201)
 
     @rest('v3/links/{link_id}/metadata/{key}', methods=['DELETE'])
+    @validate_openapi(spec)
     def delete_link_metadata(self, request: Request) -> JSONResponse:
         """Delete metadata from a link."""
         link_id = request.path_params["link_id"]
@@ -743,6 +759,7 @@ class Main(KytosNApp):  # pylint: disable=too-many-public-methods
         return JSONResponse("Operation successful")
 
     @rest('v3/links/{link_id}', methods=['DELETE'])
+    @validate_openapi(spec)
     def delete_link(self, request: Request) -> JSONResponse:
         """Delete a disabled link from topology.
          It won't work for link with other statuses.
@@ -779,6 +796,7 @@ class Main(KytosNApp):  # pylint: disable=too-many-public-methods
         return JSONResponse("Operation successful")
 
     @rest('v3/interfaces/{intf_id}', methods=['DELETE'])
+    @validate_openapi(spec)
     def delete_interface(self, request: Request) -> JSONResponse:
         """Delete an interface only if it is not used."""
         intf_id = request.path_params.get("intf_id")

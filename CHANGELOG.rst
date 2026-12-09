@@ -10,10 +10,12 @@ All notable changes to the ``topology`` project will be documented in this file.
 Fixed
 =====
 - Fixed updating switch interfaces in the database when an interface is added while Kytos is running (from ``OFPPR_ADD`` message).
+- No longer accepting malformed interface and switch IDs as parameters from API requests.
 
 Changed
 =======
 - Removed unused ``link_side`` from the DB switches collection.
+- Updated ``openapi.yml`` so it can be used to validate API requests.
 
 General Information
 ===================

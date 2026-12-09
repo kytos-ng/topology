@@ -529,6 +529,7 @@ class TestMain:
     async def test_enable_switch(self, mock_notify_topo, mock_sw_l_status):
         """Test enable_switch."""
         dpid = "00:00:00:00:00:00:00:01"
+        self.napp.controller.loop = asyncio.get_running_loop()
         mock_switch = get_switch_mock(dpid)
         self.napp.controller.switches = {dpid: mock_switch}
 
@@ -554,6 +555,7 @@ class TestMain:
     async def test_disable_switch(self, *args):
         """Test disable_switch."""
         mock_notify_topo, mock_sw_l_status, mock_noti_link = args
+        self.napp.controller.loop = asyncio.get_running_loop()
         dpid = "00:00:00:00:00:00:00:01"
         mock_switch = get_switch_mock(dpid)
         interface = Mock()
@@ -585,6 +587,7 @@ class TestMain:
 
     async def test_get_switch_metadata(self):
         """Test get_switch_metadata."""
+        self.napp.controller.loop = asyncio.get_running_loop()
         dpid = "00:00:00:00:00:00:00:01"
         mock_switch = get_switch_mock(dpid)
         mock_switch.metadata = "A"
@@ -683,6 +686,7 @@ class TestMain:
     async def test_enable_interfaces(self, *args):
         """Test enable_interfaces."""
         (mock_notify_topo, mock_notify_interface) = args
+        self.napp.controller.loop = asyncio.get_running_loop()
         dpid = '00:00:00:00:00:00:00:01'
         mock_switch = get_switch_mock(dpid)
         mock_interface_1 = get_interface_mock('s1-eth1', 1, mock_switch)
@@ -759,6 +763,7 @@ class TestMain:
     async def test_disable_interfaces(self, *args):
         """Test disable_interfaces."""
         (mock_notify_topo, mock_noti_link, mock_notify_interface) = args
+        self.napp.controller.loop = asyncio.get_running_loop()
         interface_id = '00:00:00:00:00:00:00:01:1'
         dpid = '00:00:00:00:00:00:00:01'
         mock_switch = get_switch_mock(dpid)
@@ -834,6 +839,7 @@ class TestMain:
 
     async def test_get_interface_metadata(self):
         """Test get_interface_metada."""
+        self.napp.controller.loop = asyncio.get_running_loop()
         interface_id = '00:00:00:00:00:00:00:01:1'
         dpid = '00:00:00:00:00:00:00:01'
         mock_switch = get_switch_mock(dpid)
@@ -946,6 +952,7 @@ class TestMain:
     @patch('napps.kytos.topology.main.Main.notify_topology_update')
     async def test_enable_link(self, mock_notify_topo, mock_noti_link):
         """Test enable_link."""
+        self.napp.controller.loop = asyncio.get_running_loop()
         mock_link = MagicMock(Link)
         mock_link.link_lock = MagicMock()
         link_id = "1"
@@ -988,6 +995,7 @@ class TestMain:
     @patch('napps.kytos.topology.main.Main.notify_topology_update')
     async def test_disable_link(self, mock_notify_topo, mock_notify):
         """Test disable_link."""
+        self.napp.controller.loop = asyncio.get_running_loop()
         mock_link = MagicMock(Link)
         mock_link.link_lock = MagicMock()
         mock_link.is_enabled = lambda: True
@@ -1040,6 +1048,7 @@ class TestMain:
 
     async def test_get_link_metadata(self):
         """Test get_link_metadata."""
+        self.napp.controller.loop = asyncio.get_running_loop()
         mock_link = MagicMock(Link)
         mock_link.link_lock = MagicMock()
         mock_link.metadata = "A"
@@ -1107,6 +1116,7 @@ class TestMain:
         mock_topology_update
     ):
         """Test delete_link_metadata."""
+        self.napp.controller.loop = asyncio.get_running_loop()
         mock_link = MagicMock(Link)
         mock_link.link_lock = MagicMock()
         mock_link.metadata = {"A": "A"}
@@ -1942,6 +1952,7 @@ class TestMain:
 
     async def test_delete_link(self):
         """Test delete_link"""
+        self.napp.controller.loop = asyncio.get_running_loop()
         dpid_a = '00:00:00:00:00:00:00:01'
         dpid_b = '00:00:00:00:00:00:00:02'
         link_id = 'mock_link'
@@ -1985,6 +1996,7 @@ class TestMain:
     @patch('napps.kytos.topology.main.Main.get_flows_by_switch')
     async def test_delete_switch(self, mock_get):
         """Test delete_switch"""
+        self.napp.controller.loop = asyncio.get_running_loop()
         # Error 404 NotFound
         dpid = '00:00:00:00:00:00:00:01'
         endpoint = f"{self.base_endpoint}/switches/{dpid}"
@@ -2062,6 +2074,7 @@ class TestMain:
     @patch('napps.kytos.topology.main.Main._delete_interface')
     async def test_delete_interface_api(self, mock_delete, mock_usage):
         """Test delete interface API call"""
+        self.napp.controller.loop = asyncio.get_running_loop()
         switch_id = "00:00:00:00:00:00:00:01"
         intf_id = "00:00:00:00:00:00:00:01:1"
 
@@ -2232,3 +2245,141 @@ class TestMain:
         self.napp.notify_interface_status(intf_mock, 'up', 'test')
         assert mock_buffers_put.call_count == 2
         assert mock_buffers_put.call_args_list[1][0][0].name == expected_name
+
+    async def test_enable_switch_invalid_dpid(self):
+        """Test enable_switch with a dpid not matching the pattern."""
+        self.napp.controller.loop = asyncio.get_running_loop()
+        dpid = "00:00:00:00:00:00:01"
+        endpoint = f"{self.base_endpoint}/switches/{dpid}/enable"
+        response = await self.api_client.post(endpoint)
+        assert response.status_code == 400
+
+    async def test_disable_switch_invalid_dpid(self):
+        """Test disable_switch with a dpid not matching the pattern."""
+        self.napp.controller.loop = asyncio.get_running_loop()
+        dpid = "x"
+        endpoint = f"{self.base_endpoint}/switches/{dpid}/disable"
+        response = await self.api_client.post(endpoint)
+        assert response.status_code == 400
+
+    async def test_delete_switch_invalid_dpid(self):
+        """Test delete_switch with a dpid not matching the pattern."""
+        self.napp.controller.loop = asyncio.get_running_loop()
+        dpid = "00:00:00:00:00:00:01"
+        endpoint = f"{self.base_endpoint}/switches/{dpid}"
+        response = await self.api_client.delete(endpoint)
+        assert response.status_code == 400
+
+    async def test_get_switch_metadata_invalid_dpid(self):
+        """Test get_switch_metadata with a dpid not matching the pattern."""
+        self.napp.controller.loop = asyncio.get_running_loop()
+        dpid = "x"
+        endpoint = f"{self.base_endpoint}/switches/{dpid}/metadata"
+        response = await self.api_client.get(endpoint)
+        assert response.status_code == 400
+
+    async def test_add_switch_metadata_invalid_dpid(self):
+        """Test add_switch_metadata with a dpid not matching the pattern."""
+        self.napp.controller.loop = asyncio.get_running_loop()
+        dpid = "00:00:00:00:00:00:01"
+        endpoint = f"{self.base_endpoint}/switches/{dpid}/metadata"
+        response = await self.api_client.post(endpoint, json={"A": "B"})
+        assert response.status_code == 400
+
+    async def test_delete_switch_metadata_invalid_dpid(self):
+        """Test delete_switch_metadata with a dpid not matching the pattern."""
+        self.napp.controller.loop = asyncio.get_running_loop()
+        dpid = "x"
+        endpoint = f"{self.base_endpoint}/switches/{dpid}/metadata/A"
+        response = await self.api_client.delete(endpoint)
+        assert response.status_code == 400
+
+    async def test_enable_interfaces_invalid_dpid(self):
+        """Test enable_interface (switch) with an invalid dpid."""
+        self.napp.controller.loop = asyncio.get_running_loop()
+        dpid = "00:00:00:00:00:00:01"
+        endpoint = f"{self.base_endpoint}/interfaces/switch/{dpid}/enable"
+        response = await self.api_client.post(endpoint)
+        assert response.status_code == 400
+
+    async def test_disable_interfaces_invalid_dpid(self):
+        """Test disable_interface (switch) with an invalid dpid."""
+        self.napp.controller.loop = asyncio.get_running_loop()
+        dpid = "x"
+        endpoint = f"{self.base_endpoint}/interfaces/switch/{dpid}/disable"
+        response = await self.api_client.post(endpoint)
+        assert response.status_code == 400
+
+    async def test_enable_interface_invalid_interface_id(self):
+        """Test enable_interface with an invalid interface_id."""
+        self.napp.controller.loop = asyncio.get_running_loop()
+        intf_id = "00:00:00:00:00:00:00:01:abc"
+        endpoint = f"{self.base_endpoint}/interfaces/{intf_id}/enable"
+        response = await self.api_client.post(endpoint)
+        assert response.status_code == 400
+
+    async def test_disable_interface_invalid_interface_id(self):
+        """Test disable_interface with an invalid interface_id."""
+        self.napp.controller.loop = asyncio.get_running_loop()
+        intf_id = "00:00:00:01:abc"
+        endpoint = f"{self.base_endpoint}/interfaces/{intf_id}/disable"
+        response = await self.api_client.post(endpoint)
+        assert response.status_code == 400
+
+    async def test_get_interface_metadata_invalid_interface_id(self):
+        """Test get_interface_metadata with an invalid interface_id."""
+        self.napp.controller.loop = asyncio.get_running_loop()
+        intf_id = "x"
+        endpoint = f"{self.base_endpoint}/interfaces/{intf_id}/metadata"
+        response = await self.api_client.get(endpoint)
+        assert response.status_code == 400
+
+    async def test_add_interface_metadata_invalid_interface_id(self):
+        """Test add_interface_metadata with an invalid interface_id."""
+        self.napp.controller.loop = asyncio.get_running_loop()
+        intf_id = "00:00:00:00:00:00:00abc"
+        endpoint = f"{self.base_endpoint}/interfaces/{intf_id}/metadata"
+        response = await self.api_client.post(endpoint, json={"A": "B"})
+        assert response.status_code == 400
+
+    async def test_delete_interface_metadata_invalid_interface_id(self):
+        """Test delete_interface_metadata with an invalid interface_id."""
+        self.napp.controller.loop = asyncio.get_running_loop()
+        intf_id = "00:00:00:00:00:01:abc"
+        endpoint = f"{self.base_endpoint}/interfaces/{intf_id}/metadata/A"
+        response = await self.api_client.delete(endpoint)
+        assert response.status_code == 400
+
+    async def test_get_tag_ranges_by_intf_invalid_interface_id(self):
+        """Test get_tag_ranges_by_intf with an invalid interface_id."""
+        self.napp.controller.loop = asyncio.get_running_loop()
+        intf_id = "00:00:zzz:00:00:00:00:01:abc"
+        endpoint = f"{self.base_endpoint}/interfaces/{intf_id}/tag_ranges"
+        response = await self.api_client.get(endpoint)
+        assert response.status_code == 400
+
+    async def test_set_tag_range_invalid_interface_id(self):
+        """Test set_tag_range with an invalid interface_id."""
+        self.napp.controller.loop = asyncio.get_running_loop()
+        intf_id = "00:00:00:00:00:00:01:abc"
+        endpoint = f"{self.base_endpoint}/interfaces/{intf_id}/tag_ranges"
+        payload = {"tag_type": "vlan", "tag_ranges": [[1, 100]]}
+        response = await self.api_client.post(endpoint, json=payload)
+        assert response.status_code == 400
+
+    async def test_delete_tag_range_invalid_interface_id(self):
+        """Test delete_tag_range with an invalid interface_id."""
+        self.napp.controller.loop = asyncio.get_running_loop()
+        intf_id = "00:00:00:00:00:00:00:01:abc"
+        endpoint = f"{self.base_endpoint}/interfaces/{intf_id}/tag_ranges"
+        response = await self.api_client.delete(endpoint)
+        assert response.status_code == 400
+
+    async def test_set_special_tags_invalid_interface_id(self):
+        """Test set_special_tags with an invalid interface_id."""
+        self.napp.controller.loop = asyncio.get_running_loop()
+        intf_id = "00:00:00:00:00:00:00:01:abc"
+        endpoint = f"{self.base_endpoint}/interfaces/{intf_id}/special_tags"
+        payload = {"tag_type": "vlan", "special_tags": ["untagged"]}
+        response = await self.api_client.post(endpoint, json=payload)
+        assert response.status_code == 400
