@@ -386,6 +386,7 @@ class Main(KytosNApp):  # pylint: disable=too-many-public-methods
 
     @rest('v3/interfaces/switch/{dpid}/enable', methods=['POST'])
     @rest('v3/interfaces/{interface_enable_id}/enable', methods=['POST'])
+    @validate_openapi(spec)
     def enable_interface(self, request: Request) -> JSONResponse:
         """Administratively enable interfaces in the topology."""
         interface_enable_id = request.path_params.get("interface_enable_id")
@@ -431,6 +432,7 @@ class Main(KytosNApp):  # pylint: disable=too-many-public-methods
 
     @rest('v3/interfaces/switch/{dpid}/disable', methods=['POST'])
     @rest('v3/interfaces/{interface_disable_id}/disable', methods=['POST'])
+    @validate_openapi(spec)
     def disable_interface(self, request: Request) -> JSONResponse:
         """Administratively disable interfaces in the topology."""
         interface_disable_id = request.path_params.get("interface_disable_id")
@@ -475,6 +477,7 @@ class Main(KytosNApp):  # pylint: disable=too-many-public-methods
         return JSONResponse("Operation successful")
 
     @rest('v3/interfaces/{interface_id}/metadata')
+    @validate_openapi(spec)
     def get_interface_metadata(self, request: Request) -> JSONResponse:
         """Get metadata from an interface."""
         interface_id = request.path_params["interface_id"]
@@ -493,6 +496,7 @@ class Main(KytosNApp):  # pylint: disable=too-many-public-methods
         return JSONResponse({"metadata": interface.metadata})
 
     @rest('v3/interfaces/{interface_id}/metadata', methods=['POST'])
+    @validate_openapi(spec)
     def add_interface_metadata(self, request: Request) -> JSONResponse:
         """Add metadata to an interface."""
         interface_id = request.path_params["interface_id"]
@@ -515,6 +519,7 @@ class Main(KytosNApp):  # pylint: disable=too-many-public-methods
         return JSONResponse("Operation successful", status_code=201)
 
     @rest('v3/interfaces/{interface_id}/metadata/{key}', methods=['DELETE'])
+    @validate_openapi(spec)
     def delete_interface_metadata(self, request: Request) -> JSONResponse:
         """Delete metadata from an interface."""
         interface_id = request.path_params["interface_id"]

@@ -10,6 +10,8 @@ All notable changes to the ``topology`` project will be documented in this file.
 Fixed
 =====
 - Fixed updating switch interfaces in the database when an interface is added while Kytos is running (from ``OFPPR_ADD`` message).
+- Fixed interface endpoints returning ``500`` on a malformed ``interface_id``; ``interface_id`` is now validated by the OpenAPI spec and an invalid one returns ``400``.
+- Fixed setting ``tag_ranges`` with an empty range; each range in ``tag_ranges`` must now have one or two integers.
 
 Changed
 =======

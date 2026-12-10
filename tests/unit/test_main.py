@@ -683,6 +683,7 @@ class TestMain:
     async def test_enable_interfaces(self, *args):
         """Test enable_interfaces."""
         (mock_notify_topo, mock_notify_interface) = args
+        self.napp.controller.loop = asyncio.get_running_loop()
         dpid = '00:00:00:00:00:00:00:01'
         mock_switch = get_switch_mock(dpid)
         mock_interface_1 = get_interface_mock('s1-eth1', 1, mock_switch)
@@ -759,6 +760,7 @@ class TestMain:
     async def test_disable_interfaces(self, *args):
         """Test disable_interfaces."""
         (mock_notify_topo, mock_noti_link, mock_notify_interface) = args
+        self.napp.controller.loop = asyncio.get_running_loop()
         interface_id = '00:00:00:00:00:00:00:01:1'
         dpid = '00:00:00:00:00:00:00:01'
         mock_switch = get_switch_mock(dpid)
@@ -834,6 +836,7 @@ class TestMain:
 
     async def test_get_interface_metadata(self):
         """Test get_interface_metada."""
+        self.napp.controller.loop = asyncio.get_running_loop()
         interface_id = '00:00:00:00:00:00:00:01:1'
         dpid = '00:00:00:00:00:00:00:01'
         mock_switch = get_switch_mock(dpid)
@@ -899,6 +902,34 @@ class TestMain:
         assert response.status_code == 400
         response = await self.api_client.post(endpoint, json=None)
         assert response.status_code == 415
+
+    @pytest.mark.parametrize("method,path", [
+        ("get", "metadata"),
+        ("post", "metadata"),
+        ("delete", "metadata/A"),
+        ("post", "enable"),
+        ("post", "disable"),
+    ])
+    @pytest.mark.parametrize("interface_id", [
+        "00:00:00:00:00:00:00:01:abc",
+        "00:00:00:00:00:00:00:01:",
+        "00:00:00:00:00:00:00:01:1.5",
+        "00:00:00:00:00:00:00:01:0x1",
+        ":",
+    ])
+    async def test_interface_endpoints_invalid_interface_id(
+        self, method, path, interface_id
+    ):
+        """Test a malformed interface_id returns 400 on interface endpoints."""
+        self.napp.controller.loop = asyncio.get_running_loop()
+        dpid = '00:00:00:00:00:00:00:01'
+        mock_switch = get_switch_mock(dpid)
+        mock_switch.interfaces = {}
+        self.napp.controller.switches = {dpid: mock_switch}
+        url = f"{self.base_endpoint}/interfaces/{interface_id}/{path}"
+        kwargs = {"json": {"A": "B"}} if method == "post" else {}
+        response = await getattr(self.api_client, method)(url, **kwargs)
+        assert response.status_code == 400, response.text
 
     async def test_delete_interface_metadata(self):
         """Test delete_interface_metadata."""
@@ -1731,6 +1762,18 @@ class TestMain:
         assert args[0] == payload['tag_ranges']
         assert args[1] == payload['tag_type']
         assert self.napp.handle_on_interface_tags.call_count == 1
+
+    @pytest.mark.parametrize("tag_ranges", [[[]], [[1, 2, 3]], [["a"]]])
+    async def test_set_tag_range_invalid_range(self, tag_ranges):
+        """Test set_tag_range with an empty or malformed range returns 400."""
+        self.napp.controller.loop = asyncio.get_running_loop()
+        interface_id = '00:00:00:00:00:00:00:01:1'
+        self.napp.controller.get_interface_by_id = MagicMock()
+        payload = {"tag_type": "vlan", "tag_ranges": tag_ranges}
+        url = f"{self.base_endpoint}/interfaces/{interface_id}/tag_ranges"
+        response = await self.api_client.post(url, json=payload)
+        assert response.status_code == 400, response.text
+        self.napp.controller.get_interface_by_id.assert_not_called()
 
     async def test_set_tag_range_not_found(self):
         """Test set_tag_range. Not found"""

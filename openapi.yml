@@ -249,7 +249,7 @@ paths:
       parameters:
         - name: interface_id
           schema:
-            type: string
+            $ref: '#/components/schemas/InterfaceId'
           required: true
           description: Interface ID.
           in: path
@@ -292,7 +292,7 @@ paths:
       parameters:
         - name: interface_id
           schema:
-            type: string
+            $ref: '#/components/schemas/InterfaceId'
           required: true
           description: The interface ID.
           in: path
@@ -355,7 +355,7 @@ paths:
       parameters:
         - name: interface_id
           schema:
-            type: string
+            $ref: '#/components/schemas/InterfaceId'
           required: true
           description: The interface ID.
           in: path
@@ -411,7 +411,7 @@ paths:
       parameters:
         - name: interface_id
           schema:
-            type: string
+            $ref: '#/components/schemas/InterfaceId'
           required: true
           description: The interface ID.
           in: path
@@ -435,7 +435,7 @@ paths:
       parameters:
         - name: interface_id
           schema:
-            type: string
+            $ref: '#/components/schemas/InterfaceId'
           required: true
           description: The interface ID.
           in: path
@@ -467,7 +467,7 @@ paths:
       parameters:
         - name: interface_id
           schema:
-            type: string
+            $ref: '#/components/schemas/InterfaceId'
           required: true
           description: The interface ID.
           in: path
@@ -522,7 +522,7 @@ paths:
       parameters:
         - name: interface_id
           schema:
-            type: string
+            $ref: '#/components/schemas/InterfaceId'
           required: true
           description: The interface ID
           in: path
@@ -554,7 +554,7 @@ paths:
       parameters:
         - name: interface_id
           schema:
-            type: string
+            $ref: '#/components/schemas/InterfaceId'
           required: true
           description: The interface ID
           in: path
@@ -576,7 +576,7 @@ paths:
       parameters:
         - name: interface_id
           schema:
-            type: string
+            $ref: '#/components/schemas/InterfaceId'
           required: true
           description: The interface ID
           in: path
@@ -600,7 +600,7 @@ paths:
       parameters:
         - name: interface_id
           schema:
-            type: string
+            $ref: '#/components/schemas/InterfaceId'
           required: true
           description: The interface ID
           in: path
@@ -825,6 +825,13 @@ paths:
 # Components models here
 components:
   schemas:
+    InterfaceId:
+      type: string
+      description: >-
+        A switch dpid (8 hex octets separated by colons) followed by a colon
+        and an integer port number, e.g. 00:00:00:00:00:00:00:01:1. Any
+        other value is rejected with 400.
+      pattern: '^([0-9A-Fa-f]{2}:){8}[0-9]{1,10}$'
     Switch:
       type: object
       properties:
@@ -959,6 +966,10 @@ components:
           items:
             anyOf:
               - type: array
+                minItems: 1
+                maxItems: 2
+                items:
+                  type: integer
               - type: integer
           example: [[1, 500], 2096, [3001]]
     InterfaceRanges: # Can be referenced via '#/components/schemas/InterfaceRanges'
